@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Tableo</string>
+    <string name="reservation_guest_prompt">Reserve for how many?</string>
+    <string name="cd_remove_guest">Decrease guests</string>
+    <string name="cd_add_guest">Increase guests</string>
+    <string name="cd_guest_avatar">Guest %1$d</string>
+    <plurals name="reservation_max_guests">
+        <item quantity="one">Maximum %1$d guest per reservation</item>
+        <item quantity="other">Maximum %1$d guests per reservation</item>
+    </plurals>
 </resources>
