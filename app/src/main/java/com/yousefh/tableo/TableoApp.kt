@@ -1,4 +1,7 @@
 package com.yousefh.tableo
 
-class TableoApp {
-}
+import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class TableoApp : Application()
