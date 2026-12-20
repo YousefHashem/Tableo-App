@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.yousefh.tableo.core.diagnostics.CrashReporter
 import com.yousefh.tableo.core.network.ApiErrorCodes
 import com.yousefh.tableo.core.network.ApiFailure
 import com.yousefh.tableo.core.network.NetworkResult
@@ -14,6 +15,7 @@ import com.yousefh.tableo.domain.model.AvailabilitySlot
 import com.yousefh.tableo.domain.model.ReservationConfirmation
 import com.yousefh.tableo.domain.model.Restaurant
 import com.yousefh.tableo.domain.validation.ReservationValidator
+import com.yousefh.tableo.notifications.FcmTokenProvider
 import com.yousefh.tableo.ui.navigation.ReservationRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -60,6 +62,9 @@ class ReservationViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val restaurantRepository: RestaurantRepository,
     private val reservationRepository: ReservationRepository,
+
+    private val fcmTokenProvider: FcmTokenProvider,
+    private val crashReporter: CrashReporter,
 ) : ViewModel() {
 
     private val restaurantId: String = savedStateHandle.toRoute<ReservationRoute>().restaurantId
@@ -312,6 +317,8 @@ class ReservationViewModel @Inject constructor(
                 )
             }
 
+            val optionalFcmToken = fcmTokenProvider.getTokenOrNull()
+
             when (
                 val result = reservationRepository.createReservation(
                     idempotencyKey = idempotencyKey,
@@ -319,7 +326,7 @@ class ReservationViewModel @Inject constructor(
                     guestCount = current.guestCount,
                     customerName = trimmedName,
                     customerPhone = trimmedPhone,
-                    fcmToken = null,
+                    fcmToken = optionalFcmToken,
                 )
             ) {
                 is NetworkResult.Success -> {
@@ -429,6 +436,7 @@ class ReservationViewModel @Inject constructor(
             }
 
             is ApiFailure.Unexpected -> {
+                crashReporter.recordNonFatal("reservation_unexpected", error.cause)
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
