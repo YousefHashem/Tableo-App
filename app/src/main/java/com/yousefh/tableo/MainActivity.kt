@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.yousefh.tableo.ui.navigation.TableoNavGraph
 import com.yousefh.tableo.ui.theme.TableoTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,9 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TableoTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-
-                }
+                TableoNavGraph()
             }
         }
     }
