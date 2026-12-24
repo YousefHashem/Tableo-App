@@ -78,7 +78,7 @@ import com.yousefh.tableo.core.time.CairoClock
 import com.yousefh.tableo.domain.model.AvailabilitySlot
 import com.yousefh.tableo.domain.model.ReservationConfirmation
 import com.yousefh.tableo.ui.components.RestaurantImage
-import com.yousefh.tableo.ui.reservation.components.GuestCounterSection
+import com.yousefh.tableo.ui.reservation.components.guestsection.GuestCounterSection
 import com.yousefh.tableo.ui.theme.TableoStarGold
 import java.util.Locale
 
