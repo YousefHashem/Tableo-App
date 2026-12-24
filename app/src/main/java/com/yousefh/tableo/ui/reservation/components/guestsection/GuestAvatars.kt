@@ -176,11 +176,19 @@ internal fun AnimatedGuestAvatars(
         ) {
             var currentX = startX
 
-            placeables.forEach { placeable ->
+
+            placeables.forEachIndexed { index, placeable ->
                 if (placeable.width > 0 && placeable.height > 0) {
 
+                    val staggerOffset = if (index % 2 == 1) {
+                        5.dp.roundToPx()
+                    } else {
+                        0
+                    }
+
                     val y = (
-                            (layoutHeight - placeable.height) / 2
+                            (layoutHeight - placeable.height) / 2 -
+                                    staggerOffset
                             ).coerceAtLeast(0)
 
                     placeable.placeRelative(
@@ -191,6 +199,7 @@ internal fun AnimatedGuestAvatars(
                     currentX += placeable.width - effectiveOverlap
                 }
             }
+
         }
     }
 }
