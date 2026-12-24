@@ -115,6 +115,10 @@ fun GuestCounterSection(
     val safeMin = minGuests.coerceIn(0, maxGuests)
     val safeCount = guestCount.coerceIn(safeMin, maxGuests)
 
+    val resolvedAvatarPainters = avatarPainters.ifEmpty {
+        rememberGuestAvatarPainters()
+    }
+
     fun changeCount(delta: Int) {
         val newCount = (safeCount + delta).coerceIn(safeMin, maxGuests)
         if (newCount != safeCount) {
@@ -246,7 +250,7 @@ fun GuestCounterSection(
                 AnimatedGuestAvatars(
                     count = safeCount,
                     maxGuests = maxGuests,
-                    avatarPainters = avatarPainters,
+                    avatarPainters = resolvedAvatarPainters,
                     avatarSize = avatarSize,
                     overlap = avatarOverlap,
                     modifier = Modifier
