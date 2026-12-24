@@ -24,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -97,7 +98,7 @@ internal fun AnimatedGuestAvatars(
     modifier: Modifier = Modifier
 ) {
     Layout(
-        modifier = modifier,
+        modifier = modifier.clipToBounds(),
         content = {
             repeat(maxGuests) { index ->
                 key(index) {
@@ -111,6 +112,7 @@ internal fun AnimatedGuestAvatars(
             }
         }
     ) { measurables, constraints ->
+
         val childConstraints = constraints.copy(
             minWidth = 0,
             minHeight = 0
@@ -124,41 +126,76 @@ internal fun AnimatedGuestAvatars(
             it.width > 0 && it.height > 0
         }
 
-        val overlapPx = overlap.roundToPx()
-        val totalWidth = if (visiblePlaceables.isEmpty()) {
-            0
+        // Available layout dimensions.
+        val layoutWidth = constraints.constrainWidth(
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                visiblePlaceables.sumOf { it.width }
+            }
+        )
+
+        val layoutHeight = constraints.constrainHeight(
+            if (constraints.hasBoundedHeight) {
+                constraints.maxHeight
+            } else {
+                avatarSize.roundToPx()
+            }
+        )
+
+        // Calculate the total width before overlapping.
+        val avatarsWidth = visiblePlaceables.sumOf { it.width }
+
+        // Increase overlap automatically when avatars exceed available width.
+        val requiredOverlap = if (visiblePlaceables.size > 1) {
+            val overflow = (avatarsWidth - layoutWidth).coerceAtLeast(0)
+            val gaps = visiblePlaceables.size - 1
+
+            (overflow + gaps - 1) / gaps
         } else {
-            (
-                visiblePlaceables.sumOf { it.width } -
-                    overlapPx * (visiblePlaceables.size - 1)
-            ).coerceAtLeast(0)
+            0
         }
 
-        val layoutWidth = constraints.constrainWidth(
-            if (constraints.hasBoundedWidth) constraints.maxWidth else totalWidth
+        val effectiveOverlap = maxOf(
+            overlap.roundToPx(),
+            requiredOverlap
         )
-        val layoutHeight = constraints.constrainHeight(
-            if (constraints.hasBoundedHeight) constraints.maxHeight else avatarSize.roundToPx()
-        )
-        val startX = ((layoutWidth - totalWidth) / 2).coerceAtLeast(0)
+
+        // Final width is guaranteed not to exceed the available width.
+        val totalWidth = (
+                avatarsWidth -
+                        effectiveOverlap * (visiblePlaceables.size - 1)
+                ).coerceAtLeast(0)
+
+        val startX = ((layoutWidth - totalWidth) / 2)
+            .coerceAtLeast(0)
 
         layout(
             width = layoutWidth,
             height = layoutHeight
         ) {
             var currentX = startX
+
             placeables.forEach { placeable ->
                 if (placeable.width > 0 && placeable.height > 0) {
-                    val y = ((layoutHeight - placeable.height) / 2).coerceAtLeast(0)
-                    placeable.placeRelative(x = currentX, y = y)
-                    currentX += placeable.width - overlapPx
+
+                    val y = (
+                            (layoutHeight - placeable.height) / 2
+                            ).coerceAtLeast(0)
+
+                    placeable.placeRelative(
+                        x = currentX,
+                        y = y
+                    )
+
+                    currentX += placeable.width - effectiveOverlap
                 }
             }
         }
     }
 }
 
-@Composable
+    @Composable
 private fun GuestAvatarVisibility(
     visible: Boolean,
     index: Int,
